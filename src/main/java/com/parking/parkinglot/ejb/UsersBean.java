@@ -76,4 +76,36 @@ public class UsersBean {
                         .getResultList();
         return usernames;
     }
+
+
+    public void updateUser(Long userId, String username, String email, String password, Collection<String> groups) {
+        LOG.info("updateUser");
+        User user = entityManager.find(User.class, userId);
+        String oldUsername = user.getUsername();
+        user.setUsername(username);
+        user.setEmail(email);
+
+        if(password != null && !password.trim().isEmpty()) {
+            user.setPassword(passwordBean.convertToSha256(password));
+        }
+
+        entityManager.createQuery("DELETE FROM UserGroup ug WHERE ug.username = :username")
+                .setParameter("username", oldUsername)
+                .executeUpdate();
+        assignGroupsToUser(username, groups);
+    }
+
+    public UserDto findUserById(Long userId) {
+        LOG.info("findUserById");
+        User user = entityManager.find(User.class, userId);
+        return new UserDto(user.getId(), user.getPassword(), user.getEmail(), user.getUsername());
+    }
+
+    public List<String> findUserGroupsByUsername(String username) {
+        LOG.info("findUserGroupsByUsername");
+        return entityManager
+                .createQuery("SELECT ug.userGroup FROM UserGroup ug WHERE ug.username = :username", String.class)
+                .setParameter("username", username)
+                .getResultList();
+    }
 }

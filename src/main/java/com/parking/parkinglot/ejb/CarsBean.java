@@ -114,6 +114,7 @@ public class CarsBean {
         entityManager.persist(photo);
     }
     public CarPhotoDto findPhotoByCarId(Integer carId) {
+        LOG.info("findPhotoByCarId");
         List<CarPhoto> photos = entityManager
                 .createQuery("SELECT p FROM CarPhoto p where p.car.id = :id", CarPhoto.class)
                 .setParameter("id", carId)
@@ -123,5 +124,12 @@ public class CarsBean {
         }
         CarPhoto photo = photos.get(0); // the first element
         return new CarPhotoDto(photo.getId(), photo.getFilename(), photo.getFileType(), photo.getFileContent());
+    }
+
+    public long countNumberOfCars()
+    {
+        LOG.info("countNumberOfCars");
+        return entityManager.createQuery("SELECT COUNT(c) FROM Car c", Long.class)
+                .getSingleResult();
     }
 }
